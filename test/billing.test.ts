@@ -29,6 +29,7 @@ test("happy path replaces cost", async () => {
 	b.onResponse("s", 200, H("A"));
 	const r = b.onMessageEnd("s", msg())!;
 	assert.ok(Math.abs((r.usage.cost as any).total - (1000e-6 + 200e-6)) < 1e-12);
+	assert.equal((r.usage.cost as any).totalFromProvider, true);
 });
 
 test("fallbacks: no header, unknown id, non-assistant, no cards", async () => {

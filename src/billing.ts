@@ -44,6 +44,6 @@ export class Billing {
 			cacheWrite1h: n(u.cacheWrite1h),
 		});
 		if (!cost) return undefined;
-		return { ...message, usage: { ...u, cost } };
+		return { ...message, usage: { ...u, cost: { ...cost, totalFromProvider: true } } };
 	}
 }
