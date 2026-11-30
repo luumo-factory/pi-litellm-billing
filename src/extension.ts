@@ -1,5 +1,6 @@
 // Pi wiring: LiteLLM becomes the source of truth for usage.cost. See README.md.
 import { Billing } from "./billing.ts";
+import { shouldNotify } from "./notify.ts";
 import { rootOf, RateCardStore, type RefreshResult } from "./store.ts";
 
 const KEY = "litellm-billing";
@@ -17,19 +18,18 @@ export default function (pi: any): void {
 		try {
 			if (!ui) return;
 			if (state === "ok") ui.setStatus(KEY, `$ LiteLLM billing ✓ ${store.size} cards`);
-			else if (state === "failed") ui.setStatus(KEY, `$ LiteLLM billing – off (${lastError})`);
+			else if (state === "failed") ui.setStatus(KEY, store.size > 0 ? `$ LiteLLM billing ! refresh failed (${lastError}), ${store.size} cached cards` : `$ LiteLLM billing – off (${lastError})`);
 			else ui.setStatus(KEY, undefined);
 		} catch {}
 	};
 
 	store.onRefresh = (r: RefreshResult) => {
-		if (r.ok) state = "ok";
-		else if (state !== "ok") {
-			state = "failed";
-			lastError = r.error;
-		}
+		const next = r.ok ? "ok" : "failed";
+		const notify = shouldNotify(state, next);
+		state = next;
+		if (!r.ok) lastError = r.error;
 		try {
-			ui?.notify?.(r.ok ? `LiteLLM billing: ${store.size} rate cards loaded from ${r.root}` : `LiteLLM billing: no rate cards from ${r.root} (${r.error}); using models.json cost`, r.ok ? "info" : "warning");
+			if (notify) ui?.notify?.(r.ok ? `LiteLLM billing: ${store.size} rate cards loaded from ${r.root}` : `LiteLLM billing: no rate cards from ${r.root} (${r.error}); using models.json cost`, r.ok ? "info" : "warning");
 		} catch {}
 		render();
 	};
