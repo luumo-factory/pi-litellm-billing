@@ -1,0 +1,10 @@
+{
+  "name": "pi-litellm-billing",
+  "version": "0.1.0",
+  "description": "Pi extension: LiteLLM as the source of truth for usage.cost",
+  "type": "module",
+  "keywords": ["pi-package"],
+  "license": "UNLICENSED",
+  "pi": { "extensions": ["./index.ts"] },
+  "scripts": { "test": "node --test --experimental-strip-types test/*.test.ts" }
+}
